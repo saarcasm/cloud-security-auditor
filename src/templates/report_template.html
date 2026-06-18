@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cloud Security Auditor Report</title>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-color: #0b0f19;
+            --card-bg: rgba(22, 28, 45, 0.6);
+            --card-border: rgba(255, 255, 255, 0.06);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            
+            /* HSL Accent Colors */
+            --color-critical: hsl(351, 89%, 60%);
+            --color-critical-bg: hsla(351, 89%, 60%, 0.15);
+            --color-warning: hsl(38, 92%, 50%);
+            --color-warning-bg: hsla(38, 92%, 50%, 0.15);
+            --color-pass: hsl(150, 84%, 37%);
+            --color-pass-bg: hsla(150, 84%, 37%, 0.15);
+            --color-info: hsl(210, 89%, 56%);
+            --color-info-bg: hsla(210, 89%, 56%, 0.15);
+            
+            --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(at 10% 10%, hsla(210, 100%, 15%, 0.3) 0px, transparent 50%),
+                radial-gradient(at 90% 90%, hsla(350, 100%, 15%, 0.2) 0px, transparent 50%);
+            background-attachment: fixed;
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding: 2.5rem 1.5rem;
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Header Glass Card */
+        header {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, hsl(210, 100%, 50%), hsl(250, 100%, 50%));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.4);
+        }
+
+        .logo-icon svg {
+            width: 26px;
+            height: 26px;
+            fill: #fff;
+        }
+
+        .title-text h1 {
+            font-size: 1.5rem;
+            font-weight: 800;
+            letter-spacing: -0.025em;
+            background: linear-gradient(to right, #ffffff, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .title-text p {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-top: 0.1rem;
+        }
+
+        .status-banner {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 0.25rem;
+        }
+
+        .badge {
+            padding: 0.4rem 1rem;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .badge-secure {
+            background-color: var(--color-pass-bg);
+            color: var(--color-pass);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            box-shadow: 0 0 15px rgba(16, 185, 129, 0.1);
+        }
+
+        .badge-alert {
+            background-color: var(--color-critical-bg);
+            color: var(--color-critical);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            box-shadow: 0 0 15px rgba(239, 68, 68, 0.1);
+        }
+
+        .timestamp {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+            animation: fadeIn 1s ease-out;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 16px;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+            transition: var(--transition-smooth);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(255, 255, 255, 0.12);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        .stat-title {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+            margin-bottom: 0.75rem;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 800;
+            line-height: 1.2;
+        }
+
+        .stat-value.critical { color: var(--color-critical); }
+        .stat-value.warning { color: var(--color-warning); }
+        .stat-value.pass { color: var(--color-pass); }
+
+        .stat-bar-container {
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 3px;
+            margin-top: 1rem;
+            overflow: hidden;
+        }
+
+        .stat-bar {
+            height: 100%;
+            border-radius: 3px;
+            transition: width 1s ease-in-out;
+        }
+
+        /* Main Section & Filters */
+        .dashboard-content {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.25);
+            animation: fadeIn 1.2s ease-out;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            padding-bottom: 1.25rem;
+        }
+
+        .filter-group {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-filter {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: var(--text-secondary);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+        }
+
+        .btn-filter:hover {
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text-primary);
+        }
+
+        .btn-filter.active {
+            background: linear-gradient(135deg, hsl(210, 100%, 50%), hsl(230, 100%, 50%));
+            border-color: transparent;
+            color: white;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+
+        .search-box {
+            position: relative;
+        }
+
+        .search-input {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: var(--text-primary);
+            padding: 0.5rem 1rem 0.5rem 2.25rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            width: 250px;
+            transition: var(--transition-smooth);
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: rgba(59, 130, 246, 0.5);
+            background: rgba(255, 255, 255, 0.06);
+            box-shadow: 0 0 10px rgba(59, 130, 246, 0.15);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 0.75rem;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 16px;
+            height: 16px;
+            fill: var(--text-secondary);
+            pointer-events: none;
+        }
+
+        /* Findings Table */
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th {
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        td {
+            padding: 1.25rem 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+            font-size: 0.875rem;
+            vertical-align: middle;
+            transition: var(--transition-smooth);
+        }
+
+        tr {
+            transition: var(--transition-smooth);
+        }
+
+        tr.finding-row:hover {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .resource-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 500;
+        }
+
+        .resource-type-icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.65rem;
+            font-weight: bold;
+        }
+
+        .type-sg { background: rgba(59, 130, 246, 0.15); color: #60a5fa; }
+        .type-s3 { background: rgba(245, 158, 11, 0.15); color: #fbbf24; }
+        .type-iam { background: rgba(167, 139, 250, 0.15); color: #c084fc; }
+
+        .status-pill {
+            padding: 0.25rem 0.75rem;
+            border-radius: 50px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.02em;
+            display: inline-block;
+        }
+
+        .status-pill.pass { background: rgba(16, 185, 129, 0.12); color: var(--color-pass); border: 1px solid rgba(16, 185, 129, 0.15); }
+        .status-pill.fail-critical { background: rgba(239, 68, 68, 0.12); color: var(--color-critical); border: 1px solid rgba(239, 68, 68, 0.15); }
+        .status-pill.fail-warning { background: rgba(245, 158, 11, 0.12); color: var(--color-warning); border: 1px solid rgba(245, 158, 11, 0.15); }
+        .status-pill.error { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.2); }
+
+        .finding-msg {
+            color: var(--text-primary);
+            font-weight: 450;
+        }
+
+        .resource-id {
+            font-family: monospace;
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: var(--text-secondary);
+        }
+
+        .empty-state svg {
+            width: 64px;
+            height: 64px;
+            stroke: var(--color-pass);
+            margin-bottom: 1rem;
+            opacity: 0.7;
+        }
+
+        .empty-state h3 {
+            color: #fff;
+            margin-bottom: 0.5rem;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Details Drawer or recommendation section */
+        .remediation-box {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-top: 0.5rem;
+            background: rgba(0, 0, 0, 0.15);
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            border-left: 3px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .row-fail-critical .remediation-box { border-left-color: var(--color-critical); }
+        .row-fail-warning .remediation-box { border-left-color: var(--color-warning); }
+        .row-error .remediation-box { border-left-color: #f87171; }
+        .row-pass .remediation-box { border-left-color: var(--color-pass); }
+
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1.5rem;
+            }
+
+            .status-banner {
+                align-items: flex-start;
+            }
+
+            .controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .search-input {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Dashboard Header -->
+        <header>
+            <div class="logo-area">
+                <div class="logo-icon">
+                    <!-- SVG Security Shield -->
+                    <svg viewBox="0 0 24 24">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                    </svg>
+                </div>
+                <div class="title-text">
+                    <h1>Cloud Security Auditor</h1>
+                    <p>Automated AWS Security Compliance Report</p>
+                </div>
+            </div>
+            <div class="status-banner">
+                {% if violations_count > 0 %}
+                <div class="badge badge-alert">
+                    <svg width="12" height="12" fill="currentColor" viewBox="0 0 16 16" style="margin-right: 2px;">
+                        <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/>
+                        <path d="M7.002 11a1 1 0 1 1 2 0 1 1 0 0 1-2 0zM7.1 4.995a.905.905 0 1 1 1.8 0l-.35 3.507a.552.552 0 0 1-1.1 0L7.1 4.995z"/>
+                    </svg>
+                    Action Required
+                </div>
+                {% else %}
+                <div class="badge badge-secure">
+                    <svg width="12" height="12" fill="currentColor" viewBox="0 0 16 16" style="margin-right: 2px;">
+                        <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zm-3.97-3.03a.75.75 0 0 0-1.08.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-.01-1.05z"/>
+                    </svg>
+                    Fully Compliant
+                </div>
+                {% endif %}
+                <div class="timestamp">Generated: {{ timestamp }}</div>
+            </div>
+        </header>
+
+        <!-- Stats Overview Cards -->
+        <div class="stats-grid">
+            <!-- Total Checked -->
+            <div class="stat-card">
+                <div>
+                    <div class="stat-title">Resources Scanned</div>
+                    <div class="stat-value">{{ total_scanned }}</div>
+                </div>
+                <div class="stat-bar-container">
+                    <div class="stat-bar" style="width: 100%; background: var(--color-info);"></div>
+                </div>
+            </div>
+
+            <!-- Compliant Count -->
+            <div class="stat-card">
+                <div>
+                    <div class="stat-title">Compliant Resources</div>
+                    <div class="stat-value pass">{{ compliant_count }}</div>
+                </div>
+                <div class="stat-bar-container">
+                    <div class="stat-bar" style="width: {{ compliance_rate }}%; background: var(--color-pass);"></div>
+                </div>
+            </div>
+
+            <!-- Violations Count -->
+            <div class="stat-card">
+                <div>
+                    <div class="stat-title">Violations Identified</div>
+                    <div class="stat-value critical">{{ violations_count }}</div>
+                </div>
+                <div class="stat-bar-container">
+                    <div class="stat-bar" style="width: {{ violation_rate }}%; background: var(--color-critical);"></div>
+                </div>
+            </div>
+
+            <!-- Compliance Rate -->
+            <div class="stat-card">
+                <div>
+                    <div class="stat-title">Compliance Score</div>
+                    <div class="stat-value" style="color: {% if compliance_rate >= 80 %}var(--color-pass){% elif compliance_rate >= 50 %}var(--color-warning){% else %}var(--color-critical){% endif %};">
+                        {{ compliance_rate }}%
+                    </div>
+                </div>
+                <div class="stat-bar-container">
+                    <div class="stat-bar" style="width: {{ compliance_rate }}%; background: {% if compliance_rate >= 80 %}var(--color-pass){% elif compliance_rate >= 50 %}var(--color-warning){% else %}var(--color-critical){% endif %};"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard Main View -->
+        <div class="dashboard-content">
+            <!-- Filter Controls -->
+            <div class="controls">
+                <div class="filter-group">
+                    <button class="btn-filter active" onclick="filterReport('all', this)">All Results</button>
+                    <button class="btn-filter" onclick="filterReport('violations', this)">Violations ({{ violations_count }})</button>
+                    <button class="btn-filter" onclick="filterReport('compliant', this)">Compliant ({{ compliant_count }})</button>
+                    <button class="btn-filter" onclick="filterType('SecurityGroup', this)">Security Groups</button>
+                    <button class="btn-filter" onclick="filterType('S3Bucket', this)">S3 Buckets</button>
+                    <button class="btn-filter" onclick="filterType('IAMUser', this)">IAM Users</button>
+                </div>
+                <div class="search-box">
+                    <svg class="search-icon" viewBox="0 0 16 16">
+                        <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z"/>
+                    </svg>
+                    <input type="text" class="search-input" id="searchInput" placeholder="Search resources..." onkeyup="searchTable()">
+                </div>
+            </div>
+
+            <!-- Findings Table -->
+            <div class="table-container">
+                <table id="findingsTable">
+                    <thead>
+                        <tr>
+                            <th>Resource Type</th>
+                            <th>Resource ID</th>
+                            <th>Status</th>
+                            <th>Severity</th>
+                            <th>Details & Recommendation</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if findings|length > 0 %}
+                            {% for f in findings %}
+                                <tr class="finding-row row-{{ f.status|lower }}{% if f.status == 'FAIL' %}-{{ f.level|lower }}{% endif %}" data-status="{% if f.status == 'FAIL' or f.status == 'ERROR' %}violation{% else %}compliant{% endif %}" data-type="{{ f.resource_type }}">
+                                    <td>
+                                        <div class="resource-badge">
+                                            {% if f.resource_type == 'SecurityGroup' %}
+                                                <span class="resource-type-icon type-sg">SG</span>
+                                                Security Group
+                                            {% elif f.resource_type == 'S3Bucket' %}
+                                                <span class="resource-type-icon type-s3">S3</span>
+                                                S3 Bucket
+                                            {% else %}
+                                                <span class="resource-type-icon type-iam">IAM</span>
+                                                IAM User
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="resource-id">{{ f.resource_id }}</span>
+                                        {% if f.resource_name and f.resource_name != f.resource_id and f.resource_name != 'Unknown-Name' %}
+                                            <div style="font-size: 0.75rem; color: var(--text-secondary);">({{ f.resource_name }})</div>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if f.status == 'PASS' %}
+                                            <span class="status-pill pass">Compliant</span>
+                                        {% elif f.status == 'FAIL' and f.level == 'CRITICAL' %}
+                                            <span class="status-pill fail-critical">Non-Compliant</span>
+                                        {% elif f.status == 'FAIL' and f.level == 'WARNING' %}
+                                            <span class="status-pill fail-warning">Non-Compliant</span>
+                                        {% else %}
+                                            <span class="status-pill error">Error</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <span style="font-weight: 600; font-size: 0.75rem; color: {% if f.level == 'CRITICAL' %}var(--color-critical){% elif f.level == 'WARNING' %}var(--color-warning){% elif f.level == 'PASS' %}var(--color-pass){% else %}#f87171{% endif %};">
+                                            {{ f.level }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div class="finding-msg">{{ f.message }}</div>
+                                        
+                                        <!-- Remediation Info based on type and status -->
+                                        {% if f.status == 'FAIL' %}
+                                            <div class="remediation-box">
+                                                <strong>Remediation:</strong>
+                                                {% if f.resource_type == 'SecurityGroup' %}
+                                                    Modify the security group inbound rules in the AWS Console. Remove any rule letting TCP port 22 (SSH) be accessed from <code>0.0.0.0/0</code> (anywhere). Restrict port 22 access only to specific trusted IP addresses or cidr blocks.
+                                                {% elif f.resource_type == 'S3Bucket' %}
+                                                    Enable the "Block all public access" setting at the bucket level or account level. Ensure <code>BlockPublicAcls</code>, <code>IgnorePublicAcls</code>, <code>BlockPublicPolicy</code>, and <code>RestrictPublicBuckets</code> are set to <code>true</code>.
+                                                {% elif f.resource_type == 'IAMUser' %}
+                                                    Instruct user <code>{{ f.resource_id }}</code> to set up a Multi-Factor Authentication (MFA) device (virtual MFA like Google Authenticator or physical key) via IAM Security Credentials.
+                                                {% endif %}
+                                            </div>
+                                        {% elif f.status == 'ERROR' %}
+                                            <div class="remediation-box" style="border-left-color: #f87171;">
+                                                <strong>Check Permissions:</strong> Ensure your AWS CLI session or Lambda execution role has appropriate permissions (e.g. <code>ec2:DescribeSecurityGroups</code>, <code>s3:ListAllMyBuckets</code>, <code>s3:GetBucketPublicAccessBlock</code>, or <code>iam:ListUsers</code> / <code>iam:ListMFADevices</code>).
+                                            </div>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="5">
+                                    <div class="empty-state">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                                            <polyline points="22 4 12 14.01 9 11.01"/>
+                                        </svg>
+                                        <h3>No Findings Found</h3>
+                                        <p>Audit scans completed, but no resources were returned. Check configuration.</p>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+                
+                <!-- JS filters inside the standalone file -->
+                <script>
+                    let currentStatusFilter = 'all';
+                    let currentTypeFilter = 'all';
+
+                    function filterReport(status, btnElement) {
+                        currentStatusFilter = status;
+                        currentTypeFilter = 'all'; // Reset type filter
+                        
+                        // Update active button classes
+                        updateActiveButton(btnElement);
+                        applyFilters();
+                    }
+
+                    function filterType(type, btnElement) {
+                        currentTypeFilter = type;
+                        currentStatusFilter = 'all'; // Reset status filter
+                        
+                        updateActiveButton(btnElement);
+                        applyFilters();
+                    }
+
+                    function updateActiveButton(btnElement) {
+                        document.querySelectorAll('.btn-filter').forEach(btn => {
+                            btn.classList.remove('active');
+                        });
+                        btnElement.classList.add('active');
+                    }
+
+                    function applyFilters() {
+                        const rows = document.querySelectorAll('.finding-row');
+                        let visibleCount = 0;
+
+                        rows.forEach(row => {
+                            const statusVal = row.getAttribute('data-status');
+                            const typeVal = row.getAttribute('data-type');
+                            
+                            let showByStatus = (currentStatusFilter === 'all') || 
+                                               (currentStatusFilter === 'violations' && statusVal === 'violation') ||
+                                               (currentStatusFilter === 'compliant' && statusVal === 'compliant');
+                                               
+                            let showByType = (currentTypeFilter === 'all') || (typeVal === currentTypeFilter);
+
+                            if (showByStatus && showByType) {
+                                row.style.display = '';
+                                visibleCount++;
+                            } else {
+                                row.style.display = 'none';
+                            }
+                        });
+                    }
+
+                    function searchTable() {
+                        const query = document.getElementById('searchInput').value.toLowerCase();
+                        const rows = document.querySelectorAll('.finding-row');
+
+                        rows.forEach(row => {
+                            const text = row.innerText.toLowerCase();
+                            // Search query must match, AND it must respect existing filter states
+                            const statusVal = row.getAttribute('data-status');
+                            const typeVal = row.getAttribute('data-type');
+                            
+                            let showByStatus = (currentStatusFilter === 'all') || 
+                                               (currentStatusFilter === 'violations' && statusVal === 'violation') ||
+                                               (currentStatusFilter === 'compliant' && statusVal === 'compliant');
+                                               
+                            let showByType = (currentTypeFilter === 'all') || (typeVal === currentTypeFilter);
+
+                            if (showByStatus && showByType && text.includes(query)) {
+                                row.style.display = '';
+                            } else {
+                                row.style.display = 'none';
+                            }
+                        });
+                    }
+                </script>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
